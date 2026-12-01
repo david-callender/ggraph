@@ -19,6 +19,8 @@ class LexemeType:
     Comma: Literal[9] = 9
     Eq: Literal[10] = 10
     UnaryMinus: Literal[11] = 11
+    OpenBracket: Literal[12] = 12
+    CloseBracket: Literal[13] = 13
 
 
 class LexemeNumLit:
@@ -154,6 +156,8 @@ class TokenType:
     Negate: Literal[10] = 10
     VarAssign: Literal[11] = 11
     VarAssignEnd: Literal[12] = 12
+    VecLit: Literal[13] = 13
+    
 
 
 class TokenNumLit:
@@ -274,6 +278,16 @@ class TokenVarAssignEnd:
 
     def __str__(self) -> str:
         return "VarAssignEnd"
+
+class TokenVecLit:
+    tag = TokenType.VecLit
+    items: list[list[Token]]
+
+    def __init__(self, items: list[list[Token]]):
+        self.items = items
+
+    def __str__(self) -> str:
+        return "TokenVecLit"
 
 
 type Token = (
