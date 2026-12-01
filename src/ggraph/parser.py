@@ -62,6 +62,10 @@ class Parser:
                     self.parse_close_paren(last_lexeme)
                 case LexemeType.OpenBracket:
                     self.parse_vector()
+                # We have to explicitly catch the close bracket so it doesn't get fed to the operator parser,
+                # but we don't actually do anything with it.
+                case LexemeType.CloseBracket:
+                    pass
                 case LexemeType.Minus:
                     self.parse_minus(last_lexeme)
                 case LexemeType.Eq:
@@ -152,11 +156,10 @@ class Parser:
 
             next_lexeme = self.lexeme_stream.peek(None)
 
+        # Check to make sure that the vector was closed, but do not consume the trailing closing bracket.
+        # The bracket may be used by parse_minus to signal subtraction.
         if next_lexeme is None:
             raise ParserError("Unclosed vec literal")
-
-        # This is necessary to clear the trailing closing bracket
-        next(self.lexeme_stream)
 
         # Annoyingly, we have to check to make sure the last expression is appended if there's no trailing comma
         if curr_expression:
@@ -228,6 +231,7 @@ class Parser:
             LexemeType.NumLit,
             LexemeType.Name,
             LexemeType.CloseParen,
+            LexemeType.CloseBracket,
         ]:
             self.stack.append(LexemeUnaryMinus())
         else:

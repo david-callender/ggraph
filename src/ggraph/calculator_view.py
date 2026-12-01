@@ -46,8 +46,6 @@ class CalculatorView(TabInterface):
         try:
             l = Lexer(input)
             p = Parser(l).parse()
-            print([str(tok) for tok in p])
-            return ["dingus", False]
             result = interpret(p, self.root_env)
             if isinstance(result, complex):
                 return (f"{result.real}+{result.imag}i", False)
