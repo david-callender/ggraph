@@ -304,4 +304,5 @@ type Token = (
     | TokenNegate
     | TokenVarAssign
     | TokenVarAssignEnd
+    | TokenVecLit
 )
