@@ -128,9 +128,9 @@ class Parser:
         # the right hand side.
         self.reverse_stack_to_output()
 
-        left_side = self.output[::-1]
+        left_side = self.output
         self.output = []
-        right_side = self.parse()
+        right_side = self.parse()[::-1]
 
         self.output = left_side + right_side + [TokenSub()]
 
