@@ -126,6 +126,20 @@ class LexemeUnaryMinus:
     associativity = LexemeAssociativity.Right
 
 
+class LexemeOpenBracket:
+    tag = LexemeType.OpenBracket
+
+    def __str__(self) -> str:
+        return "["
+
+
+class LexemeCloseBracket:
+    tag = LexemeType.CloseBracket
+
+    def __str__(self) -> str:
+        return "]"
+
+
 type Lexeme = (
     LexemeNumLit
     | LexemeName
@@ -139,6 +153,8 @@ type Lexeme = (
     | LexemeComma
     | LexemeEq
     | LexemeUnaryMinus
+    | LexemeOpenBracket
+    | LexemeCloseBracket
 )
 
 type LexemeOp = LexemePlus | LexemeMinus | LexemeStar | LexemeSlash | LexemeCaret

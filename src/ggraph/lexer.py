@@ -16,6 +16,8 @@ from ggraph.tokens import (
     LexemePlus,
     LexemeSlash,
     LexemeStar,
+    LexemeOpenBracket,
+    LexemeCloseBracket,
 )
 
 
@@ -67,6 +69,12 @@ class Lexer:
             case "=":
                 next(self.expression)
                 return LexemeEq()
+            case "[":
+                next(self.expression)
+                return LexemeOpenBracket()
+            case "]":
+                next(self.expression)
+                return LexemeCloseBracket()
 
         raise LexerError(f"Invalid character in math expression: {next_char}")
 
