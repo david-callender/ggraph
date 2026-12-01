@@ -145,6 +145,7 @@ class Parser:
             if next_lexeme.tag == LexemeType.Comma:
                 p = Parser(curr_expression)
                 vec_expressions.append(p.parse())
+                curr_expression = []
                 next(self.lexeme_stream)
             else:
                 curr_expression.append(next(self.lexeme_stream))
@@ -159,7 +160,9 @@ class Parser:
 
         # Annoyingly, we have to check to make sure the last expression is appended if there's no trailing comma
         if curr_expression:
+            print([str(tok) for tok in curr_expression[::]])
             p = Parser(curr_expression)
+            curr_expression = []
             vec_expressions.append(p.parse())
 
         # The vector of expressions which builds the vector is reversed for the interpreter's convenience
