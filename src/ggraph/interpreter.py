@@ -4,9 +4,8 @@ from typing import assert_never
 from ggraph.builtins import construct_builtin_map, safePow
 from ggraph.errors import InterpreterError
 from ggraph.parser import TokenVarAssignEnd
-from ggraph.tokens import Token, TokenFuncEnd, TokenType
-
-type Num = complex
+from ggraph.tokens import Token, TokenFuncEnd, TokenType, TokenVecLit
+from ggraph.types import Num, Vector
 
 
 class RuntimeFunc:
@@ -196,6 +195,21 @@ def interpret(program: list[Token], start_env: Env) -> Num | None:
 
             case TokenType.VarAssignEnd:
                 env.vars[token.name] = stack[-1]
+
+            case TokenType.VecLit:
+                if not token.init:
+                    token.evaluated.append(pop_complex())
+
+                token.init = False
+
+                if len(token.items) == 0:
+                    print(token.evaluated)
+                    stack.append(Vector(token.evaluated))
+                    return
+
+                next_unevaluated = token.items.pop()
+                program.append(token)
+                program.extend(next_unevaluated)
 
             case _:
                 assert_never(token.tag)
