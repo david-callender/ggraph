@@ -40,3 +40,24 @@ arccoth(n: float) -> float
 
 mag(z: complex) -> float
 arg(z: complex) -> float
+
+
+proj
+orth
+
+rad
+deg
+grad
+rev
+
+polar
+cart
+
+spher
+cart2
+cart3
+
+
+floor
+ceil
+

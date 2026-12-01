@@ -14,10 +14,12 @@ class Builtin:
     name: str
     typed_impl: (
         tuple[Literal["float->float"], Callable[[float], float]]
+        | tuple[Literal["float->int"], Callable[[float], int]]
         | tuple[Literal["float,float->float"], Callable[[float, float], float]]
         | tuple[Literal["float,int->float"], Callable[[float, int], float]]
         | tuple[Literal["int,int->float"], Callable[[int, int], float]]
         | tuple[Literal["complex->float"], Callable[[complex], float]]
+        | tuple[Literal["complex->complex"], Callable[[complex], complex]]
         | tuple[
             Literal["complex,complex->complex"],
             Callable[[complex, complex], complex],
@@ -32,8 +34,8 @@ def safePow(base: complex, power: complex) -> complex:
     raise InterpreterError("Invalid arguments to pow")
 
 
-def gg_sqrt(n: float) -> float:
-    return math.sqrt(n)
+def gg_sqrt(n: complex) -> complex:
+    return safePow(n, 0.5)
 
 
 def gg_root(power: complex, base: complex) -> complex:
@@ -48,7 +50,7 @@ def gg_max(a: float, b: float) -> float:
     return max(a, b)
 
 
-def gg_abs(n: float) -> float:
+def gg_abs(n: complex) -> complex:
     return abs(n)
 
 
@@ -80,8 +82,8 @@ def gg_ncr(n: int, r: int) -> int:
     return math.perm(n, r)
 
 
-def gg_exp(n: float) -> float:
-    return math.exp(n)
+def gg_exp(n: complex) -> complex:
+    return safePow(math.e, n)
 
 
 def gg_log(n: float) -> float:
@@ -196,12 +198,28 @@ def gg_arg(z: complex) -> float:
     return cmath.phase(z) % (2 * math.pi)
 
 
+def gg_real(z: complex) -> float:
+    return z.real
+
+
+def gg_imag(z: complex) -> float:
+    return z.imag
+
+
+def gg_floor(n: float) -> int:
+    return math.floor(n)
+
+
+def gg_ceil(n: float) -> int:
+    return math.ceil(n)
+
+
 builtins: list[Builtin] = [
-    Builtin("Sqrt", ("float->float", gg_sqrt)),
+    Builtin("Sqrt", ("complex->complex", gg_sqrt)),
     Builtin("Root", ("complex,complex->complex", gg_root)),
     Builtin("Min", ("float,float->float", gg_min)),
     Builtin("Max", ("float,float->float", gg_max)),
-    Builtin("Abs", ("float->float", gg_abs)),
+    Builtin("Abs", ("complex->complex", gg_abs)),
     Builtin("Round", ("float,int->float", gg_round)),
     Builtin("Int", ("float->float", gg_int)),
     Builtin("Truncate", ("float->float", gg_truncate)),
@@ -209,7 +227,7 @@ builtins: list[Builtin] = [
     Builtin("Gcd", ("int,int->float", gg_gcd)),
     Builtin("Npr", ("int,int->float", gg_npr)),
     Builtin("Ncr", ("int,int->float", gg_ncr)),
-    Builtin("Exp", ("float->float", gg_exp)),
+    Builtin("Exp", ("complex->complex", gg_exp)),
     Builtin("Log", ("float->float", gg_log)),
     Builtin("Ln", ("float->float", gg_ln)),
     Builtin("Sin", ("float->float", gg_sin)),
@@ -238,6 +256,10 @@ builtins: list[Builtin] = [
     Builtin("Arccoth", ("float->float", gg_arccoth)),
     Builtin("Mag", ("complex->float", gg_mag)),
     Builtin("Arg", ("complex->float", gg_arg)),
+    Builtin("Floor", ("float->int", gg_floor)),
+    Builtin("Ceil", ("float->int", gg_ceil)),
+    Builtin("Real", ("complex->float", gg_real)),
+    Builtin("Imag", ("complex->float", gg_imag)),
 ]
 
 

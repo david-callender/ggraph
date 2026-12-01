@@ -1,3 +1,4 @@
+import math
 from typing import assert_never
 
 from ggraph.builtins import construct_builtin_map, safePow
@@ -26,7 +27,10 @@ class Env:
 
     def __init__(self, parent: Env | None):
         self.parent = parent
-        self.vars = {}
+        self.vars = {
+            "i": 1j,
+            "e": math.e,
+        }
         self.funcs = {}
 
     def search_var(self, name: str) -> Num | None:
@@ -134,6 +138,8 @@ def interpret(program: list[Token], start_env: Env) -> Num | None:
                     match builtin.typed_impl:
                         case ("float->float", impl):
                             stack.append(impl(pop_float()))
+                        case ("float->int", impl):
+                            stack.append(impl(pop_float()))
                         case ("float,float->float", impl):
                             a = pop_float()
                             b = pop_float()
@@ -147,6 +153,8 @@ def interpret(program: list[Token], start_env: Env) -> Num | None:
                             b = pop_int()
                             stack.append(impl(b, a))
                         case ("complex->float", impl):
+                            stack.append(impl(pop_complex()))
+                        case ("complex->complex", impl):
                             stack.append(impl(pop_complex()))
                         case ("complex,complex->complex", impl):
                             a = pop_complex()

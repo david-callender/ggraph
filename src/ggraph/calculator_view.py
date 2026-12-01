@@ -46,7 +46,11 @@ class CalculatorView(TabInterface):
         try:
             l = Lexer(input)
             p = Parser(l).parse()
-            return (str(interpret(p, self.root_env)), False)
+            result = interpret(p, self.root_env)
+            if isinstance(result, complex):
+                return (f"{result.real}+{result.imag}i", False)
+            else:
+                return (str(result), False)
         except (LexerError, ParserError, InterpreterError, ZeroDivisionError) as e:
             return (str(e), True)
 
