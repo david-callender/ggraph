@@ -4,8 +4,8 @@ from typing import assert_never
 from ggraph.builtins import construct_builtin_map, safePow
 from ggraph.errors import InterpreterError
 from ggraph.parser import TokenVarAssignEnd
-from ggraph.tokens import Token, TokenFuncEnd, TokenType, TokenVecLit
-from ggraph.types import Num, Vector
+from ggraph.tokens import Token, TokenFuncEnd, TokenType
+from ggraph.types import Num, Vector, num_add, num_div, num_mul, num_sub
 
 
 class RuntimeFunc:
@@ -87,13 +87,29 @@ def interpret(program: list[Token], start_env: Env) -> Num | None:
     def pop_complex() -> complex:
         if len(stack) == 0:
             raise InterpreterError(
-                "misaligned stack, tried to pop a float from an empty stack"
+                "misaligned stack, tried to pop a complex number from an empty stack"
             )
+
+        value = stack.pop()
+        if isinstance(value, (int, float, complex)):
+            return value
+
+        raise InterpreterError(
+            f"expected complex, got {value} of type {type(value).__name__}"
+        )
+
+    def pop_num() -> Num:
+        if len(stack) == 0:
+            raise InterpreterError(
+                "misaligned stack, tried to pop a value from an empty stack"
+            )
+
         return stack.pop()
 
     env = start_env
 
     while len(program) != 0:
+        print([str(x) for x in program])
         token = program.pop()
         match token.tag:
             case TokenType.NumLit:
@@ -106,24 +122,25 @@ def interpret(program: list[Token], start_env: Env) -> Num | None:
                 stack.append(value)
 
             case TokenType.Add:
-                a = pop_complex()
-                b = pop_complex()
-                stack.append(b + a)
+                a = pop_num()
+                b = pop_num()
+                stack.append(num_add(b, a))
+                # stack.append(b + a)
 
             case TokenType.Sub:
-                a = pop_complex()
-                b = pop_complex()
-                stack.append(b - a)
+                a = pop_num()
+                b = pop_num()
+                stack.append(num_sub(b, a))
 
             case TokenType.Mul:
-                a = pop_complex()
-                b = pop_complex()
-                stack.append(b * a)
+                a = pop_num()
+                b = pop_num()
+                stack.append(num_mul(b, a))
 
             case TokenType.Div:
-                a = pop_complex()
-                b = pop_complex()
-                stack.append(b / a)
+                a = pop_num()
+                b = pop_num()
+                stack.append(num_div(b, a))
 
             case TokenType.Pow:
                 a = pop_complex()
@@ -203,13 +220,11 @@ def interpret(program: list[Token], start_env: Env) -> Num | None:
                 token.init = False
 
                 if len(token.items) == 0:
-                    print(token.evaluated)
                     stack.append(Vector(token.evaluated))
-                    return
-
-                next_unevaluated = token.items.pop()
-                program.append(token)
-                program.extend(next_unevaluated)
+                else:
+                    next_unevaluated = token.items.pop()
+                    program.append(token)
+                    program.extend(next_unevaluated)
 
             case _:
                 assert_never(token.tag)
