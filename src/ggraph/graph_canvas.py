@@ -139,7 +139,7 @@ class GraphCanvas(QtWidgets.QWidget):
                 env.vars["x"] = x
                 try:
                     y = interpret(p[:], env)
-                    if isinstance(y, complex):
+                    if not isinstance(y, (int, float)):
                         y = None  # we can handle graphing complex points later for radial or something
                 except (
                     LexerError,

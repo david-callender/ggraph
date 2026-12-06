@@ -1,11 +1,11 @@
 import math
 from typing import assert_never
 
-from ggraph.builtins import construct_builtin_map, safePow
+from ggraph.builtins import construct_builtin_map
 from ggraph.errors import InterpreterError
 from ggraph.parser import TokenVarAssignEnd
 from ggraph.tokens import Token, TokenFuncEnd, TokenType
-from ggraph.types import Num, Vector, num_add, num_div, num_mul, num_sub
+from ggraph.types import Num, Vector, num_add, num_div, num_mul, num_pow, num_sub
 
 
 class RuntimeFunc:
@@ -98,6 +98,20 @@ def interpret(program: list[Token], start_env: Env) -> Num | None:
             f"expected complex, got {value} of type {type(value).__name__}"
         )
 
+    def pop_vector() -> Vector:
+        if len(stack) == 0:
+            raise InterpreterError(
+                "misaligned stack, tried to pop a vector from an empty stack"
+            )
+
+        value = stack.pop()
+        if isinstance(value, Vector):
+            return value
+
+        raise InterpreterError(
+            f"expected vector, got {value} of type {type(value).__name__}"
+        )
+
     def pop_num() -> Num:
         if len(stack) == 0:
             raise InterpreterError(
@@ -109,7 +123,6 @@ def interpret(program: list[Token], start_env: Env) -> Num | None:
     env = start_env
 
     while len(program) != 0:
-        print([str(x) for x in program])
         token = program.pop()
         match token.tag:
             case TokenType.NumLit:
@@ -143,9 +156,9 @@ def interpret(program: list[Token], start_env: Env) -> Num | None:
                 stack.append(num_div(b, a))
 
             case TokenType.Pow:
-                a = pop_complex()
-                b = pop_complex()
-                stack.append(safePow(b, a))
+                a = pop_num()
+                b = pop_num()
+                stack.append(num_pow(b, a))
 
             case TokenType.FuncCall:
                 if token.name in builtins:
@@ -175,6 +188,10 @@ def interpret(program: list[Token], start_env: Env) -> Num | None:
                         case ("complex,complex->complex", impl):
                             a = pop_complex()
                             b = pop_complex()
+                            stack.append(impl(b, a))
+                        case ("Vector,int->Num", impl):
+                            a = pop_int()
+                            b = pop_vector()
                             stack.append(impl(b, a))
                         case _:
                             assert_never(builtin.typed_impl)

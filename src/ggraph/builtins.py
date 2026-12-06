@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from ggraph.errors import InterpreterError
+from ggraph.types import Num, Vector, safePow
 
 type ArgType = Literal["float", "int"]
 
@@ -24,14 +25,11 @@ class Builtin:
             Literal["complex,complex->complex"],
             Callable[[complex, complex], complex],
         ]
+        | tuple[
+            Literal["Vector,int->Num"],
+            Callable[[Vector, int], Num],
+        ]
     )
-
-
-def safePow(base: complex, power: complex) -> complex:
-    ans = base**power
-    if isinstance(ans, (int, float, complex)):
-        return ans
-    raise InterpreterError("Invalid arguments to pow")
 
 
 def gg_sqrt(n: complex) -> complex:
@@ -214,6 +212,12 @@ def gg_ceil(n: float) -> int:
     return math.ceil(n)
 
 
+def gg_get(v: Vector, i: int) -> Num:
+    if i <= 0 or i > len(v):
+        raise InterpreterError(f"Index out of range: {i} cannot index vector {v}")
+    return v.items[i - 1]
+
+
 builtins: list[Builtin] = [
     Builtin("Sqrt", ("complex->complex", gg_sqrt)),
     Builtin("Root", ("complex,complex->complex", gg_root)),
@@ -260,6 +264,7 @@ builtins: list[Builtin] = [
     Builtin("Ceil", ("float->int", gg_ceil)),
     Builtin("Real", ("complex->float", gg_real)),
     Builtin("Imag", ("complex->float", gg_imag)),
+    Builtin("Get", ("Vector,int->Num", gg_get)),
 ]
 
 

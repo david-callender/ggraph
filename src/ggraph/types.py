@@ -1,6 +1,12 @@
 from ggraph.errors import InterpreterError
 
 
+def safePow(base: complex, power: complex) -> complex:
+    ans = base**power
+    if isinstance(ans, (int, float, complex)):
+        return ans
+    raise InterpreterError("Invalid arguments to pow")
+
 class Vector:
     items: list[Num]
 
@@ -76,4 +82,17 @@ def num_div(a: Num, b: Num) -> Num:
 
     raise InterpreterError(
         f"Invalid types for division: {a} of type {type(a).__name__} cannot be divided with {b} of type {type(b).__name__}"
+    )
+
+def num_pow(a: Num, b: Num) -> Num:
+    match (a, b):
+        case (Vector(), int() | float() | complex()):
+            return Vector([num_pow(x, b) for x in a.items])
+        case (int() | float() | complex(), Vector()):
+            return Vector([num_pow(a, y) for y in b.items])
+        case (int() | float() | complex(), int() | float() | complex()):
+            return safePow(a, b)
+
+    raise InterpreterError(
+        f"Invalid types for exponentiation: {a} of type {type(a).__name__} cannot be exponentiated with {b} of type {type(b).__name__}"
     )
