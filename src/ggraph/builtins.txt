@@ -41,9 +41,10 @@ arccoth(n: float) -> float
 mag(z: complex) -> float
 arg(z: complex) -> float
 
+length(v: Vector) -> complex
 
-proj
-orth
+proj(u: Vector, v: Vector) -> Vector
+orth(u: Vector, v: Vector) -> Vector
 
 rad
 deg

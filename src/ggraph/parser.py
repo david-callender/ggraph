@@ -60,6 +60,12 @@ class Parser:
                     self.stack.append(lexeme)
                 case LexemeType.CloseParen:
                     self.parse_close_paren(last_lexeme)
+                case LexemeType.OpenBracket:
+                    self.parse_vector()
+                # We have to explicitly catch the close bracket so it doesn't get fed to the operator parser,
+                # but we don't actually do anything with it.
+                case LexemeType.CloseBracket:
+                    pass
                 case LexemeType.Minus:
                     self.parse_minus(last_lexeme)
                 case LexemeType.Eq:
@@ -134,6 +140,39 @@ class Parser:
 
         self.output = left_side + right_side + [TokenSub()]
 
+    def parse_vector(self):
+        next_lexeme = self.lexeme_stream.peek(None)
+        curr_expression: list[Lexeme] = []
+        vec_expressions: list[list[Token]] = []
+
+        while next_lexeme is not None and next_lexeme.tag != LexemeType.CloseBracket:
+            if next_lexeme.tag == LexemeType.Comma:
+                p = Parser(curr_expression)
+                vec_expressions.append(p.parse())
+                curr_expression = []
+                next(self.lexeme_stream)
+            else:
+                curr_expression.append(next(self.lexeme_stream))
+
+            next_lexeme = self.lexeme_stream.peek(None)
+
+        # Check to make sure that the vector was closed, but do not consume the trailing closing bracket.
+        # The bracket may be used by parse_minus to signal subtraction.
+        if next_lexeme is None:
+            raise ParserError("Unclosed vec literal")
+
+        # Annoyingly, we have to check to make sure the last expression is appended if there's no trailing comma
+        if curr_expression:
+            print([str(tok) for tok in curr_expression[::]])
+            p = Parser(curr_expression)
+            curr_expression = []
+            vec_expressions.append(p.parse())
+
+        # The vector of expressions which builds the vector is reversed for the interpreter's convenience
+        vec_expressions.reverse()
+
+        self.output.append(TokenVecLit(vec_expressions))
+
     def parse_close_paren(self, last_lexeme: Lexeme | None) -> None:
         if last_lexeme is not None and last_lexeme.tag == LexemeType.OpenParen:
             raise ParserError("Empty parentheses are not allowed")
@@ -192,6 +231,7 @@ class Parser:
             LexemeType.NumLit,
             LexemeType.Name,
             LexemeType.CloseParen,
+            LexemeType.CloseBracket,
         ]:
             self.stack.append(LexemeUnaryMinus())
         else:

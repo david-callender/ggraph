@@ -1,5 +1,7 @@
 from typing import Literal
 
+from ggraph.types import Num
+
 
 class LexemeAssociativity:
     Left: Literal[0] = 0
@@ -124,6 +126,20 @@ class LexemeUnaryMinus:
     associativity = LexemeAssociativity.Right
 
 
+class LexemeOpenBracket:
+    tag = LexemeType.OpenBracket
+
+    def __str__(self) -> str:
+        return "["
+
+
+class LexemeCloseBracket:
+    tag = LexemeType.CloseBracket
+
+    def __str__(self) -> str:
+        return "]"
+
+
 type Lexeme = (
     LexemeNumLit
     | LexemeName
@@ -137,6 +153,8 @@ type Lexeme = (
     | LexemeComma
     | LexemeEq
     | LexemeUnaryMinus
+    | LexemeOpenBracket
+    | LexemeCloseBracket
 )
 
 type LexemeOp = LexemePlus | LexemeMinus | LexemeStar | LexemeSlash | LexemeCaret
@@ -157,7 +175,6 @@ class TokenType:
     VarAssign: Literal[11] = 11
     VarAssignEnd: Literal[12] = 12
     VecLit: Literal[13] = 13
-    
 
 
 class TokenNumLit:
@@ -279,12 +296,16 @@ class TokenVarAssignEnd:
     def __str__(self) -> str:
         return "VarAssignEnd"
 
+
 class TokenVecLit:
     tag = TokenType.VecLit
     items: list[list[Token]]
+    evaluated: list[Num]
+    init = True
 
     def __init__(self, items: list[list[Token]]):
         self.items = items
+        self.evaluated = []
 
     def __str__(self) -> str:
         return "TokenVecLit"

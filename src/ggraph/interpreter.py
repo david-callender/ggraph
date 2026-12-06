@@ -1,12 +1,11 @@
 import math
 from typing import assert_never
 
-from ggraph.builtins import construct_builtin_map, safePow
+from ggraph.builtins import construct_builtin_map
 from ggraph.errors import InterpreterError
 from ggraph.parser import TokenVarAssignEnd
 from ggraph.tokens import Token, TokenFuncEnd, TokenType
-
-type Num = complex
+from ggraph.types import Num, Vector, num_add, num_div, num_mul, num_pow, num_sub
 
 
 class RuntimeFunc:
@@ -88,8 +87,37 @@ def interpret(program: list[Token], start_env: Env) -> Num | None:
     def pop_complex() -> complex:
         if len(stack) == 0:
             raise InterpreterError(
-                "misaligned stack, tried to pop a float from an empty stack"
+                "misaligned stack, tried to pop a complex number from an empty stack"
             )
+
+        value = stack.pop()
+        if isinstance(value, (int, float, complex)):
+            return value
+
+        raise InterpreterError(
+            f"expected complex, got {value} of type {type(value).__name__}"
+        )
+
+    def pop_vector() -> Vector:
+        if len(stack) == 0:
+            raise InterpreterError(
+                "misaligned stack, tried to pop a vector from an empty stack"
+            )
+
+        value = stack.pop()
+        if isinstance(value, Vector):
+            return value
+
+        raise InterpreterError(
+            f"expected vector, got {value} of type {type(value).__name__}"
+        )
+
+    def pop_num() -> Num:
+        if len(stack) == 0:
+            raise InterpreterError(
+                "misaligned stack, tried to pop a value from an empty stack"
+            )
+
         return stack.pop()
 
     env = start_env
@@ -107,29 +135,30 @@ def interpret(program: list[Token], start_env: Env) -> Num | None:
                 stack.append(value)
 
             case TokenType.Add:
-                a = pop_complex()
-                b = pop_complex()
-                stack.append(b + a)
+                a = pop_num()
+                b = pop_num()
+                stack.append(num_add(b, a))
+                # stack.append(b + a)
 
             case TokenType.Sub:
-                a = pop_complex()
-                b = pop_complex()
-                stack.append(b - a)
+                a = pop_num()
+                b = pop_num()
+                stack.append(num_sub(b, a))
 
             case TokenType.Mul:
-                a = pop_complex()
-                b = pop_complex()
-                stack.append(b * a)
+                a = pop_num()
+                b = pop_num()
+                stack.append(num_mul(b, a))
 
             case TokenType.Div:
-                a = pop_complex()
-                b = pop_complex()
-                stack.append(b / a)
+                a = pop_num()
+                b = pop_num()
+                stack.append(num_div(b, a))
 
             case TokenType.Pow:
-                a = pop_complex()
-                b = pop_complex()
-                stack.append(safePow(b, a))
+                a = pop_num()
+                b = pop_num()
+                stack.append(num_pow(b, a))
 
             case TokenType.FuncCall:
                 if token.name in builtins:
@@ -159,6 +188,10 @@ def interpret(program: list[Token], start_env: Env) -> Num | None:
                         case ("complex,complex->complex", impl):
                             a = pop_complex()
                             b = pop_complex()
+                            stack.append(impl(b, a))
+                        case ("Vector,int->Num", impl):
+                            a = pop_int()
+                            b = pop_vector()
                             stack.append(impl(b, a))
                         case _:
                             assert_never(builtin.typed_impl)
@@ -196,6 +229,19 @@ def interpret(program: list[Token], start_env: Env) -> Num | None:
 
             case TokenType.VarAssignEnd:
                 env.vars[token.name] = stack[-1]
+
+            case TokenType.VecLit:
+                if not token.init:
+                    token.evaluated.append(pop_complex())
+
+                token.init = False
+
+                if len(token.items) == 0:
+                    stack.append(Vector(token.evaluated))
+                else:
+                    next_unevaluated = token.items.pop()
+                    program.append(token)
+                    program.extend(next_unevaluated)
 
             case _:
                 assert_never(token.tag)
